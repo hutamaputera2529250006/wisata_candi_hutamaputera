@@ -4,7 +4,7 @@ import 'package:wisata_candi/models/candi.dart';
 import 'package:wisata_candi/widgets/item_candi.dart';
 
 class HomeScreen extends StatefulWidget {
-  const new({super.key});
+  const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();

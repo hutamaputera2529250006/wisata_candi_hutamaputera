@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -8,7 +9,6 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
-  // membuat state
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _usernameController = TextEditingController();
@@ -16,7 +16,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   bool _obscurePassword = true;
 
-// validasi pass
   String? _validatePassword(String? value) {
     final String password = (value ?? '').trim();
 
@@ -34,22 +33,26 @@ class _SignUpScreenState extends State<SignUpScreen> {
     return null;
   }
 
-  // TODO 1 : membuat metode _signUp
-  void _signUp() {
+  // TODO 1 : metode _signUp (async + SharedPreferences)
+  Future<void> _signUp() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String name = _nameController.text.trim();
     final String username = _usernameController.text.trim();
     final String password = _passwordController.text.trim();
 
-    print('Nama Lengkap : $name');
-    print('Nama Pengguna: $username');
-    print('Kata Sandi   : $password');
+    await prefs.setString('fullname', name);
+    await prefs.setString('username', username);
+    await prefs.setString('password', password);
+
+    if (!mounted) return;
+    Navigator.pushReplacementNamed(context, '/signin');
   }
 
-  // TODO 2 : membuat metode dispose
+  // TODO 2 : metode dispose
   @override
   void dispose() {
     _nameController.dispose();
