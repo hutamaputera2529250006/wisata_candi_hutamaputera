@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -17,43 +18,78 @@ class _SignInScreenState extends State<SignInScreen> {
   bool _isSignedIn = false;
   bool _obscurePassword = true;
 
+  Future<Map<String, String>> _retrieveAndDecryptDataFromPrefs(
+    SharedPreferences prefs,
+  ) async {
+    final encryptedUsername = prefs.getString('username') ?? '';
+    final encryptedPassword = prefs.getString('password') ?? '';
+    final keyString = prefs.getString('key') ?? '';
+    final ivString = prefs.getString('iv') ?? '';
+
+    if (encryptedUsername.isEmpty ||
+        encryptedPassword.isEmpty ||
+        keyString.isEmpty ||
+        ivString.isEmpty) {
+      return {};
+    }
+
+    final encrypt.Key key = encrypt.Key.fromBase64(keyString);
+    final encrypt.IV iv = encrypt.IV.fromBase64(ivString);
+
+    final encrypter = encrypt.Encrypter(encrypt.AES(key));
+    final decryptedUsername = encrypter.decrypt64(encryptedUsername, iv: iv);
+    final decryptedPassword = encrypter.decrypt64(encryptedPassword, iv: iv);
+
+    return {'username': decryptedUsername, 'password': decryptedPassword};
+  }
+
   void _signIn() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    final String savedUsername = prefs.getString('username') ?? '';
-    final String savedPassword = prefs.getString('password') ?? '';
-    final String enteredUsername = _usernameController.text.trim();
-    final String enteredPassword = _passwordController.text.trim();
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final String enteredUsername = _usernameController.text.trim();
+      final String enteredPassword = _passwordController.text.trim();
 
-    if (enteredUsername.isEmpty || enteredPassword.isEmpty) {
-      setState(() {
-        _errorText = 'Nama pengguna dan kata sandi harus diisi.';
-      });
-      return;
-    }
+      if (enteredUsername.isEmpty || enteredPassword.isEmpty) {
+        setState(() {
+          _errorText = 'Nama pengguna dan kata sandi harus diisi.';
+        });
+        return;
+      }
+      final data = await _retrieveAndDecryptDataFromPrefs(prefs);
+      if (!mounted) return;
+      if (data.isEmpty) {
+        setState(() {
+          _errorText =
+              'Pengguna belum terdaftar. Silakan daftar terlebih dahulu.';
+        });
+        return;
+      }
+      final decryptedUsername = data['username'];
+      final decryptedPassword = data['password'];
 
-    if (savedUsername.isEmpty || savedPassword.isEmpty) {
-      setState(() {
-        _errorText =
-            'Pengguna belum terdaftar. Silakan daftar terlebih dahulu.';
-      });
-      return;
-    }
+      if (enteredUsername == decryptedUsername &&
+          enteredPassword == decryptedPassword) {
+        setState(() {
+          _errorText = '';
+          _isSignedIn = true;
+        });
+        await prefs.setBool('isSignedIn', true);
 
-    if (enteredUsername == savedUsername && enteredPassword == savedPassword) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          Navigator.of(context).popUntil((route) => route.isFirst);
+          Navigator.pushReplacementNamed(context, '/');
+        });
+      } else {
+        setState(() {
+          _errorText = 'Nama pengguna atau kata sandi salah.';
+        });
+      }
+    } catch (e) {
+      debugPrint('An error occurred: $e');
+      if (!mounted) return;
       setState(() {
-        _errorText = '';
-        _isSignedIn = true;
-        prefs.setBool('isSignedIn', true);
-      });
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        Navigator.of(context).popUntil((route) => route.isFirst);
-      });
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        Navigator.pushReplacementNamed(context, '/');
-      });
-    } else {
-      setState(() {
-        _errorText = 'Nama pengguna atau kata sandi salah.';
+        _errorText = 'Data akun tidak valid. Silakan daftar ulang.';
       });
     }
   }
@@ -68,9 +104,7 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // TODO 2: buat AppBar
       appBar: AppBar(title: const Text('Sign In')),
-      // TODO 3: buat body
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
