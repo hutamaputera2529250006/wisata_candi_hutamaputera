@@ -11,7 +11,7 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  // Todo 1 : buat variable yang dibutuhkan
+  // TODO 1 : buat variable yang dibutuhkan
   List<Candi> _filteredCandis = candiList;
   String _searchQuery = "";
   final TextEditingController _searchController = TextEditingController();
@@ -19,12 +19,12 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Todo 2 : buat appbar dengan judul pencarian candi
+      // TODO 2 : buat appbar dengan judul pencarian candi
       appBar: AppBar(title: const Text('Pencarian Candi')),
-      // Todo 3 : buat body berupa column
+      // TODO 3 : buat body berupa column
       body: Column(
         children: [
-          // Todo 4 : buat buat textfield pencarian
+          // TODO 4 : buat textfield pencarian
           Padding(
             padding: const EdgeInsets.all(16),
             child: Container(
@@ -35,7 +35,7 @@ class _SearchScreenState extends State<SearchScreen> {
               child: TextField(
                 controller: _searchController,
                 autofocus: false,
-                //TODO : 6 implementasi fitur pencarian
+                // TODO 6 : implementasi fitur pencarian
                 onChanged: (String value) {
                   setState(() {
                     _searchQuery = value;
@@ -51,7 +51,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 decoration: InputDecoration(
                   hintText: 'Cari Candi ...',
                   prefixIcon: const Icon(Icons.search),
-                  // TODO : 7 implementasi pengosong input
+                  // TODO 7 : implementasi pengosong input
                   suffixIcon: _searchQuery.isNotEmpty
                       ? IconButton(
                           icon: const Icon(Icons.clear),
@@ -76,7 +76,7 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
             ),
           ),
-          // Todo 5 : buat listview hasil pencarian
+          // TODO 5 : buat listview hasil pencarian
           Expanded(
             child: ListView.builder(
               itemCount: _filteredCandis.length,
@@ -103,7 +103,6 @@ class _SearchScreenState extends State<SearchScreen> {
                           padding: const EdgeInsets.all(8),
                           width: 100,
                           height: 100,
-                          // Hero animation pada gambar
                           child: Hero(
                             tag: candi.imageAsset,
                             child: ClipRRect(
@@ -115,21 +114,23 @@ class _SearchScreenState extends State<SearchScreen> {
                             ),
                           ),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.all(8),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                candi.name,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  candi.name,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(candi.location),
-                            ],
+                                const SizedBox(height: 4),
+                                Text(candi.location),
+                              ],
+                            ),
                           ),
                         ),
                       ],
